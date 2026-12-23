@@ -1,0 +1,94 @@
+# Three Wishes v6 render (Rolefora story ad). Runs on push to the ads-v6 branch only.
+# prep: voices (Kokoro TTS, Apache-2.0), the v6 .blend, the Rolefora UI frames (headless Chrome)
+# render: Blender Cycles in parallel chunks
+# assemble: composite + score + encode, then commit the MP4s to renders/ on this branch.
+# Nothing here publishes or schedules anything.
+name: three-wishes-v6
+on:
+  push:
+    branches: [ads-v6]
+    paths-ignore: ["renders/**"]
+permissions:
+  contents: write
+env:
+  CHUNKS: "20"
+  SAMPLES: "24"
+  SCALE: "75"
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: {run: {working-directory: ads}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -q "bpy==5.3.1" kokoro-onnx soundfile numpy playwright
+      - name: Kokoro model (Apache-2.0)
+        run: |
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          curl -sSLf -o /tmp/kokoro-v1.0.onnx "$base/kokoro-v1.0.onnx"
+          curl -sSLf -o /tmp/voices-v1.0.bin "$base/voices-v1.0.bin"
+      - run: python voices.py --model /tmp/kokoro-v1.0.onnx --voices /tmp/voices-v1.0.bin
+      - run: python build_v6.py
+      - run: CHROME=$(which google-chrome) python ui_render.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v6-prep
+          path: |
+            ads/build/
+            ads/src/Three-Wishes-v6.blend
+          retention-days: 5
+  render:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    defaults: {run: {working-directory: ads}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -q "bpy==5.3.1"
+      - uses: actions/download-artifact@v4
+        with: {name: v6-prep, path: ads}
+      - name: Render chunk
+        env: {CHUNK: "${{ matrix.chunk }}"}
+        run: python render_v6.py --chunk "$CHUNK" --of "$CHUNKS" --samples "$SAMPLES" --scale "$SCALE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v6-frames-${{ matrix.chunk }}
+          path: |
+            ads/build/frames/
+            ads/build/screen/
+          retention-days: 5
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults: {run: {working-directory: ads}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q pillow numpy scipy soundfile opencv-python-headless
+      - uses: actions/download-artifact@v4
+        with: {name: v6-prep, path: ads}
+      - uses: actions/download-artifact@v4
+        with: {pattern: v6-frames-*, path: ads/build, merge-multiple: true}
+      - run: ls build/frames | wc -l && python assemble_v6.py
+      - name: Commit the MP4s to renders/
+        env: {RUN_ID: "${{ github.run_id }}"}
+        working-directory: .
+        run: |
+          git config user.name "rolefora-ads"; git config user.email "ads@users.noreply.github.com"
+          mkdir -p "renders/$RUN_ID"
+          cp ads/build/deliver/*.mp4 "renders/$RUN_ID/"
+          git add "renders/$RUN_ID"
+          git commit -qm "three wishes v6 render $RUN_ID"
+          git push -q origin HEAD:ads-v6

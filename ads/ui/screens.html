@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Brico; src: url(fonts/BricolageGrotesque-ExtraBold.woff2); font-weight: 800; }
+@font-face { font-family: Hand; src: url(fonts/Caveat-Bold.woff2); font-weight: 700; }
+@font-face { font-family: Inter; src: url(fonts/Inter-Regular.otf); font-weight: 400; }
+@font-face { font-family: Inter; src: url(fonts/Inter-SemiBold.otf); font-weight: 600; }
+@font-face { font-family: Inter; src: url(fonts/Inter-Bold.otf); font-weight: 700; }
+@font-face { font-family: Arab; src: url(fonts/NotoSansArabic-Bold.ttf); font-weight: 700; }
+:root {
+  --navy: #090B24; --navy2: #140A3A; --surface: #141A40; --line: #3A4278;
+  --royal: #7A3CFF; --desk: #3B1FD1; --cyan: #22DEF3; --text: #F5F7FF; --muted: #A3AECF;
+  --paper: #FFFFFF; --paper2: #EEF0F8; --ink: #0E1338; --inkm: #4A5275;
+  --pen: #D1283E; --marker: #FFE45C; --tick: #0A8458; --good: #2EE6A6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+body { font-family: Inter, sans-serif; color: var(--text); }
+.page { position: absolute; inset: 0; display: none;
+  background: radial-gradient(120% 60% at 50% 0%, #241a6e 0%, transparent 60%), linear-gradient(180deg, var(--navy), var(--navy2)); }
+.page.on { display: block; }
+
+/* browser + app chrome */
+.url { position: absolute; top: 96px; left: 64px; right: 64px; height: 76px; border-radius: 38px;
+  background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.12);
+  display: flex; align-items: center; gap: 18px; padding: 0 30px; font: 600 30px Inter; color: var(--muted); }
+.url b { color: var(--text); font-weight: 600; }
+.lock { width: 22px; height: 26px; border: 4px solid var(--muted); border-radius: 6px; position: relative; top: 4px; }
+.lock::before { content: ""; position: absolute; left: 1px; top: -15px; width: 12px; height: 14px;
+  border: 4px solid var(--muted); border-bottom: 0; border-radius: 10px 10px 0 0; }
+.app { position: absolute; top: 210px; left: 64px; right: 64px; display: flex; align-items: center; gap: 20px; }
+.logo { width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, var(--royal), #4E5BFF);
+  font: 800 40px Brico; display: grid; place-items: center; color: #fff; }
+.app h1 { font: 800 50px Brico; letter-spacing: -.5px; }
+.app .step { margin-left: auto; font: 600 26px Inter; color: var(--cyan); background: rgba(34,222,243,.12);
+  padding: 10px 20px; border-radius: 22px; }
+
+/* paper CV */
+.paper { position: absolute; left: 64px; right: 64px; top: 320px; background: var(--paper); border-radius: 28px;
+  color: var(--ink); padding: 48px 52px; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.sec { padding: 22px 0; border-top: 2px solid var(--paper2); position: relative; }
+.sec:first-child { border-top: 0; padding-top: 0; }
+.sec h3 { font: 700 26px Inter; letter-spacing: 1.5px; color: var(--inkm); text-transform: uppercase; margin-bottom: 14px; }
+.sec .chk { position: absolute; right: 0; top: 18px; font: 700 24px Inter; color: var(--tick); opacity: 0; }
+.name { font: 800 58px Brico; }
+.role { font: 400 32px Inter; color: var(--inkm); margin-top: 6px; }
+.line { font: 400 34px/1.45 Inter; color: var(--ink); position: relative; display: inline; }
+.bul { display: flex; gap: 16px; margin: 6px 0; }
+.bul::before { content: "•"; font: 700 34px Inter; color: var(--inkm); }
+.skel { height: 22px; border-radius: 11px; background: var(--paper2); margin: 14px 0; }
+.mark { background: linear-gradient(90deg, var(--marker) var(--m, 0%), transparent var(--m, 0%)); padding: 2px 4px; border-radius: 6px; }
+.circle { position: absolute; left: -18px; top: -14px; right: -18px; bottom: -14px; pointer-events: none; }
+.note { position: absolute; font: 700 44px Hand; color: var(--pen); transform: rotate(-4deg); white-space: nowrap; }
+.strike { position: relative; }
+.strike::after { content: ""; position: absolute; left: 0; top: 54%; height: 5px; background: var(--pen); width: var(--s, 0%); border-radius: 3px; }
+.newline { font: 600 36px/1.45 Inter; color: var(--ink); }
+.caret { display: inline-block; width: 4px; height: 38px; background: var(--royal); vertical-align: -6px; margin-left: 3px; }
+.badge { display: inline-flex; align-items: center; gap: 12px; font: 700 28px Inter; padding: 14px 24px; border-radius: 30px; }
+.badge.good { color: var(--tick); background: #E2F6EE; }
+.chips { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+.chip { font: 600 28px Inter; padding: 12px 22px; border-radius: 26px; background: var(--paper2); color: var(--ink); }
+.chip.ok { background: #E2F6EE; color: var(--tick); }
+.chip.gap { background: #FFF6CC; color: #6B5200; border: 2px dashed #C9A400; }
+
+/* job post + score */
+.job { position: absolute; left: 64px; right: 64px; top: 320px; background: var(--surface); border: 2px solid var(--line);
+  border-radius: 28px; padding: 40px 44px; }
+.job .co { font: 600 28px Inter; color: var(--muted); }
+.job h2 { font: 800 46px Brico; margin: 8px 0 18px; }
+.req { font: 400 32px/1.5 Inter; color: var(--text); display: flex; gap: 16px; align-items: baseline; }
+.req i { font-style: normal; width: 34px; text-align: center; font-weight: 700; }
+.scorebox { position: absolute; left: 64px; right: 64px; top: 720px; background: var(--paper); color: var(--ink);
+  border-radius: 28px; padding: 36px 44px; display: flex; gap: 36px; align-items: center; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+.ring { width: 230px; height: 230px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: conic-gradient(var(--royal) calc(var(--p, 0) * 1%), var(--paper2) 0); }
+.ring div { width: 178px; height: 178px; border-radius: 50%; background: var(--paper); display: grid; place-items: center;
+  font: 800 72px Brico; color: var(--ink); }
+.scorebox h4 { font: 800 40px Brico; }
+.scorebox p { font: 400 28px/1.4 Inter; color: var(--inkm); margin-top: 6px; }
+
+/* portfolio */
+.pf { position: absolute; left: 64px; right: 64px; top: 320px; background: var(--paper); color: var(--ink);
+  border-radius: 28px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.pf .hero { background: linear-gradient(135deg, #3B1FD1, #7A3CFF 60%, #22DEF3); height: 170px; }
+.pf .av { width: 170px; height: 170px; border-radius: 50%; background: linear-gradient(135deg, #F2A13A, #B4552B); border: 8px solid #fff;
+  margin: -95px 0 0 48px; display: grid; place-items: center; font: 800 64px Brico; color: #fff; }
+.pf .who { padding: 18px 48px 0; }
+.pf .who h2 { font: 800 56px Brico; }
+.pf .who p { font: 400 32px Inter; color: var(--inkm); margin-top: 4px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; padding: 30px 48px 20px; }
+.tile { aspect-ratio: 9/11; border-radius: 18px; position: relative; overflow: hidden; }
+.tile span { position: absolute; left: 14px; bottom: 12px; right: 14px; font: 700 22px/1.2 Inter; color: #fff; }
+.play { position: absolute; left: 50%; top: 42%; width: 60px; height: 60px; margin: -30px; border-radius: 50%; background: rgba(255,255,255,.9); }
+.play::after { content: ""; position: absolute; left: 24px; top: 17px; border-left: 20px solid var(--ink); border-top: 13px solid transparent; border-bottom: 13px solid transparent; }
+.cta { margin: 0 48px 36px; display: flex; gap: 16px; }
+.btn { font: 700 30px Inter; padding: 20px 34px; border-radius: 22px; background: var(--ink); color: #fff; }
+.btn.ghost { background: var(--paper2); color: var(--ink); }
+.copied { position: absolute; right: 48px; bottom: 44px; font: 700 26px Inter; color: var(--tick); opacity: 0; }
+
+/* explainer bubble */
+.bubble { position: absolute; left: 64px; right: 64px; top: 1190px; min-height: 140px; border-radius: 34px;
+  background: rgba(122,60,255,.22); border: 2px solid rgba(181,148,255,.55); padding: 28px 36px 28px 128px;
+  font: 600 36px/1.35 Inter; color: var(--text); opacity: 0; transform: translateY(24px); }
+.bubble.ar { direction: rtl; font-family: Arab; padding: 28px 128px 28px 36px; }
+.bubble .lamp { position: absolute; left: 30px; top: 50%; margin-top: -40px; width: 80px; height: 80px; border-radius: 24px;
+  background: linear-gradient(135deg, #FFD36E, #F2A13A); display: grid; place-items: center; font: 800 46px Brico; color: #5A2E00; }
+.bubble.ar .lamp { left: auto; right: 30px; }
+.bubble small { display: block; font: 400 26px Inter; color: var(--muted); margin-top: 8px; }
+.bubble.ar small { font-family: Arab; }
+
+/* laptop email (rendered at 1280x800 and warped onto the 3D screen) */
+#laptop { width: 1280px; height: 800px; position: absolute; left: 0; top: 0; background: #F3F4F8; color: #1A1E33; display: none;
+  font-family: Inter; overflow: hidden; }
+#laptop.on { display: block; }
+.mbar { height: 64px; background: #E4E6EE; display: flex; align-items: center; padding: 0 24px; gap: 12px; }
+.mbar i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; }
+.mbody { display: flex; height: 736px; }
+.mlist { width: 420px; background: #fff; border-right: 2px solid #E4E6EE; padding: 18px 0; }
+.mi { padding: 18px 26px; border-bottom: 1px solid #EEF0F5; font: 400 22px Inter; color: #59607A; }
+.mi b { display: block; font: 700 24px Inter; color: #1A1E33; margin-bottom: 4px; }
+.mi.sel { background: #EEF0FF; border-left: 6px solid #4E5BFF; }
+.mread { flex: 1; padding: 40px 54px; position: relative; }
+.mread h2 { font: 700 36px Inter; margin-bottom: 10px; }
+.mread .from { font: 400 22px Inter; color: #6B7290; margin-bottom: 34px; }
+.mread p { font: 400 28px/1.55 Inter; color: #2A2F48; margin-bottom: 18px; }
+.typed::after { content: "|"; color: #4E5BFF; }
+.stamp { position: absolute; left: 50%; top: 52%; font: 800 150px Brico; color: #E0203A; border: 14px solid #E0203A;
+  padding: 6px 40px 18px; border-radius: 26px; transform: translate(-50%, -50%) rotate(-12deg) scale(var(--sc, 3)); opacity: 0;
+  letter-spacing: 4px; background: rgba(255,255,255,.4); }
+.flash { position: absolute; inset: 0; background: #E0203A; opacity: 0; }
+</style>
+</head>
+<body>
+
+<!-- 1. CV, section by section -->
+<div class="page" id="cv">
+  <div class="url"><span class="lock"></span><span><b>app.rolefora.com</b>/resume</span></div>
+  <div class="app"><div class="logo">R</div><h1>Resume Studio</h1><div class="step">Section by section</div></div>
+  <div class="paper">
+    <div class="sec"><div class="name">Sami Hassan</div><div class="role">Looking for: Social Media Coordinator</div></div>
+    <div class="sec"><h3>Profile</h3><div class="skel" style="width:92%"></div><div class="skel" style="width:70%"></div>
+      <div class="chk" id="c1">✓ checked</div></div>
+    <div class="sec" id="exp"><h3>Experience</h3>
+      <div class="bul"><span class="line"><span class="mark" id="mk">Responsible for social media</span></span></div>
+      <div id="circ" style="position:absolute;left:22px;top:44px;width:560px;height:86px;border:5px solid #D1283E;border-radius:50%;
+        transform:rotate(-2deg);clip-path:inset(0 100% 0 0)"></div>
+      <div class="note" id="note" style="left:520px;top:128px;opacity:0">what did you DO?</div>
+      <div class="skel" style="width:60%;margin-top:70px"></div></div>
+    <div class="sec"><h3>Skills</h3><div class="chips"><span class="chip">Canva</span><span class="chip">Instagram</span><span class="chip">Video</span></div></div>
+  </div>
+  <div class="bubble" id="b_cv"></div>
+</div>
+
+<!-- 2. the fix: same story, told right -->
+<div class="page" id="fix">
+  <div class="url"><span class="lock"></span><span><b>app.rolefora.com</b>/resume</span></div>
+  <div class="app"><div class="logo">R</div><h1>Experience</h1><div class="step">2 of 5</div></div>
+  <div class="paper" style="top:330px">
+    <div class="sec"><h3>Before</h3><div class="line strike" id="st" style="font-size:36px">Responsible for social media</div></div>
+    <div class="sec"><h3>After</h3><div class="newline"><span id="ty"></span><span class="caret" id="caret"></span></div>
+      <div class="chips" id="fchips" style="opacity:0"><span class="chip ok">✓ Uses your facts</span><span class="chip ok">✓ Clear action</span><span class="chip ok">✓ Shows the result</span></div></div>
+    <div class="sec" style="padding-bottom:4px"><span class="badge good" id="fixed" style="opacity:0">✓ Section fixed</span></div>
+  </div>
+  <div class="bubble" id="b_fix"></div>
+</div>
+
+<!-- 3. match it to the job -->
+<div class="page" id="match">
+  <div class="url"><span class="lock"></span><span><b>app.rolefora.com</b>/match</span></div>
+  <div class="app"><div class="logo">R</div><h1>Match the job</h1><div class="step">Job post pasted</div></div>
+  <div class="job">
+    <div class="co">Café chain  ·  Dubai</div>
+    <h2>Social Media Coordinator</h2>
+    <div class="req" id="r1"><i>·</i>Short-form video for Reels and TikTok</div>
+    <div class="req" id="r2"><i>·</i>Promote events and fill bookings</div>
+    <div class="req" id="r3"><i>·</i>Plan a monthly content calendar</div>
+  </div>
+  <div class="scorebox">
+    <div class="ring" id="ring"><div id="num">0</div></div>
+    <div><h4>Rolefora Match Score</h4><p>Your CV against this job post</p>
+      <div class="chips"><span class="chip ok" id="g1" style="opacity:0">✓ Short-form video</span><span class="chip ok" id="g2" style="opacity:0">✓ Event promotion</span>
+        <span class="chip gap" id="g3" style="opacity:0">+ Add: content calendar</span></div></div>
+  </div>
+  <div class="bubble" id="b_match"></div>
+</div>
+
+<!-- 4. portfolio: one link -->
+<div class="page" id="portfolio">
+  <div class="url"><span class="lock"></span><span><b>rolefora.com</b>/p/sami</span></div>
+  <div class="app"><div class="logo">R</div><h1>Portfolio</h1><div class="step">Published</div></div>
+  <div class="pf">
+    <div class="hero"></div><div class="av">SH</div>
+    <div class="who"><h2>Sami Hassan</h2><p>Short-form video and social content</p></div>
+    <div class="grid">
+      <div class="tile" style="background:linear-gradient(160deg,#F2A13A,#B4552B)"><div class="play"></div><span>Café workshop: sold out</span></div>
+      <div class="tile" style="background:linear-gradient(160deg,#22DEF3,#2F7BFF)"><div class="play"></div><span>Latte art in 15 s</span></div>
+      <div class="tile" style="background:linear-gradient(160deg,#B494FF,#3B1FD1)"><div class="play"></div><span>Behind the counter</span></div>
+    </div>
+    <div class="cta"><span class="btn">Contact Sami</span><span class="btn ghost" id="copy">Copy link</span></div>
+    <div class="copied" id="copied">Link copied ✓</div>
+  </div>
+  <div class="bubble" id="b_portfolio"></div>
+</div>
+
+<!-- laptop: the rejection email -->
+<div id="laptop">
+  <div class="mbar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i>
+    <span style="margin-left:20px;font:600 22px Inter;color:#59607A">Inbox (52)</span></div>
+  <div class="mbody">
+    <div class="mlist">
+      <div class="mi sel"><b>Careers Team</b>Your application: Social Media…</div>
+      <div class="mi"><b>Hiring</b>Thank you for applying…</div>
+      <div class="mi"><b>Talent Acquisition</b>Update on your application</div>
+      <div class="mi"><b>Recruitment</b>Regarding your CV…</div>
+      <div class="mi"><b>No-reply</b>Application received</div>
+      <div class="mi"><b>Careers</b>Thank you for your interest…</div>
+    </div>
+    <div class="mread">
+      <h2>Your application</h2>
+      <div class="from">Careers Team · 2:14 AM</div>
+      <p>Dear Sami,</p>
+      <p id="mtext" class="typed"></p>
+      <div class="flash" id="flash"></div>
+      <div class="stamp" id="stamp">REJECTED</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const C = x => Math.max(0, Math.min(1, x));
+const S = x => { x = C(x); return x * x * (3 - 2 * x); };
+const BACK = x => { x = C(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = id => document.getElementById(id);
+const COPY = {
+  cv:  { en: ["Rolefora reads your CV one section at a time.", "Vague lines get flagged before a recruiter sees them."],
+         ar: ["Rolefora تقرأ سيرتك قسم قسم.", "وتعلّم على الجمل الغامضة قبل ما يشوفها أي مسؤول توظيف."] },
+  fix: { en: ["It rewrites with your facts.", "No made-up numbers. Just what you really did."],
+         ar: ["تعيد الصياغة من معلوماتك أنت.", "بدون أرقام مخترعة. بس اللي سويته فعلاً."] },
+  match: { en: ["Paste a job post. See what matches,", "and what's missing, before you apply."],
+           ar: ["الصق إعلان الوظيفة، وشوف وش يطابق", "ووش ناقص، قبل ما تقدّم."] },
+  portfolio: { en: ["Your work on one page. Share one link.", "Free plan available."],
+               ar: ["شغلك في صفحة وحدة. شارك لينك واحد.", "في خطة مجانية."] },
+};
+function bubble(id, key, lang, t, t0) {
+  const b = $(id), c = COPY[key][lang];
+  b.className = "bubble" + (lang === "ar" ? " ar" : "");
+  b.innerHTML = `<div class="lamp">✦</div>${c[0]}<small>${c[1]}</small>`;
+  const k = S((t - t0) / 0.35);
+  b.style.opacity = k; b.style.transform = `translateY(${24 * (1 - k)}px)`;
+}
+function typeText(el, text, t, t0, cps) {
+  const n = Math.max(0, Math.min(text.length, Math.floor((t - t0) * cps)));
+  el.textContent = text.slice(0, n);
+  return n >= text.length;
+}
+window.setT = function (screen, t, lang) {
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === screen));
+  $("laptop").classList.toggle("on", screen === "laptop");
+  if (screen === "cv") {
+    $("c1").style.opacity = S((t - 0.4) / 0.3);
+    $("mk").style.setProperty("--m", (100 * S((t - 0.7) / 0.6)) + "%");
+    $("circ").style.clipPath = `inset(0 ${100 - 100 * S((t - 1.5) / 0.6)}% 0 0)`;
+    $("note").style.opacity = S((t - 2.3) / 0.3);
+    bubble("b_cv", "cv", lang, t, 3.0);
+  } else if (screen === "fix") {
+    $("st").style.setProperty("--s", (100 * S((t - 0.2) / 0.5)) + "%");
+    const done = typeText($("ty"), "Made short videos for a café workshop. Every seat was filled.", t, 0.7, 34);
+    $("caret").style.opacity = done ? (Math.floor(t * 3) % 2) : 1;
+    $("fchips").style.opacity = S((t - 2.75) / 0.3);
+    $("fixed").style.opacity = S((t - 3.0) / 0.3);
+    bubble("b_fix", "fix", lang, t, 1.4);
+  } else if (screen === "match") {
+    ["r1", "r2", "r3"].forEach((r, i) => $(r).style.opacity = 0.35 + 0.65 * S((t - 0.2 - i * 0.25) / 0.3));
+    const p = 78 * S((t - 0.8) / 1.4);
+    $("ring").style.setProperty("--p", p); $("num").textContent = Math.round(p);
+    ["g1", "g2", "g3"].forEach((g, i) => $(g).style.opacity = S((t - 1.6 - i * 0.35) / 0.3));
+    bubble("b_match", "match", lang, t, 2.6);
+  } else if (screen === "portfolio") {
+    document.querySelectorAll(".tile").forEach((el, i) => {
+      const k = S((t - 0.3 - i * 0.18) / 0.4);
+      el.style.opacity = k; el.style.transform = `translateY(${40 * (1 - k)}px)`;
+    });
+    const press = S((t - 2.0) / 0.12) - S((t - 2.25) / 0.12);
+    $("copy").style.transform = `scale(${1 - 0.06 * press})`;
+    $("copied").style.opacity = S((t - 2.3) / 0.25);
+    bubble("b_portfolio", "portfolio", lang, t, 1.2);
+  } else if (screen === "laptop") {
+    // t is in seconds into the laptop shot, `stamp` is when the REJECTED stamp lands
+    const stamp = window.STAMP || 2.8;
+    typeText($("mtext"), "Unfortunately, we have decided to move forward with other candidates.", t, 0.5, 34);
+    const k = C((t - stamp + 0.12) / 0.12);
+    $("stamp").style.opacity = k > 0 ? 1 : 0;
+    $("stamp").style.setProperty("--sc", 3 - 2 * BACK(k));
+    const fl = t > stamp ? Math.max(0, 0.55 * Math.cos((t - stamp) * 18) * Math.exp(-(t - stamp) * 2.2)) : 0;
+    $("flash").style.opacity = Math.abs(fl);
+    const sh = t > stamp && t < stamp + 0.4 ? 10 * Math.sin((t - stamp) * 70) * (1 - (t - stamp) / 0.4) : 0;
+    $("laptop").style.transform = `translate(${sh}px, ${sh * 0.5}px)`;
+  }
+};
+</script>
+</body>
+</html>
